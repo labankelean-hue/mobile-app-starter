@@ -83,6 +83,15 @@ export const CommunitySchema = z.object({
 });
 export type Community = z.infer<typeof CommunitySchema>;
 
+export type CommunityCategory = { id: string; name: string; slug: string };
+
+export type NewCommunity = {
+  name: string;
+  about: string;
+  category?: string;
+  visibility?: "public" | "private";
+};
+
 export const EventSchema = z.object({
   id: z.string(),
   title: z.string(),

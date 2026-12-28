@@ -244,6 +244,29 @@ export const mockSource: DataSource = {
     await wait();
     return communities;
   },
+  async communityCategories() {
+    await wait(150);
+    return [
+      { id: "cat-clubs", name: "Clubs & societies", slug: "clubs" },
+      { id: "cat-sports", name: "Sports", slug: "sports" },
+      { id: "cat-academic", name: "Academic", slug: "academic" },
+      { id: "cat-arts", name: "Arts & culture", slug: "arts" },
+      { id: "cat-tech", name: "Technology", slug: "technology" },
+      { id: "cat-social", name: "Social", slug: "social" },
+    ];
+  },
+  async createCommunity(input) {
+    await wait(400);
+    const community: Community = {
+      id: `g${Date.now()}`,
+      name: input.name,
+      about: input.about,
+      members: 1,
+      joined: true,
+    };
+    communities = [community, ...communities];
+    return community;
+  },
   async setJoined(id, joined) {
     await wait(200);
     communities = communities.map((c) => (c.id === id && c.joined !== joined ? { ...c, joined, members: c.members + (joined ? 1 : -1) } : c));

@@ -1,5 +1,5 @@
 import type {
-  CampusEvent, Comment, Community, Conversation, FeedType, Message, NewPost, Notification, Page, Post, ProfileUpdate, SearchResults, Story, User,
+  CampusEvent, Comment, Community, CommunityCategory, Conversation, FeedType, Message, NewCommunity, NewPost, Notification, Page, Post, ProfileUpdate, SearchResults, Story, User,
 } from "@/lib/api/contracts";
 
 /** Everything the screens can ask for. `mock.ts` answers with sample content; the Django layer will answer the same way. */
@@ -29,6 +29,8 @@ export interface DataSource {
   notifications(): Promise<Notification[]>;
   markNotificationsRead(): Promise<void>;
   communities(): Promise<Community[]>;
+  communityCategories(): Promise<CommunityCategory[]>;
+  createCommunity(input: NewCommunity): Promise<Community>;
   setJoined(id: string, joined: boolean): Promise<void>;
   events(): Promise<CampusEvent[]>;
   setAttending(id: string, attending: boolean): Promise<void>;

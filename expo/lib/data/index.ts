@@ -1,6 +1,6 @@
-import { mockSource } from "./mock";
+import { apiSource } from "./api";
 import type { DataSource } from "./source";
 
-// Sample content until the Django API contract is in: then `api.ts` implements DataSource and is returned here.
-export const usingSampleData = true;
-export const data: DataSource = mockSource;
+// The Django API is the live data layer. `mockSource` remains for offline/screenshot work only.
+export const usingSampleData = false;
+export const data: DataSource = apiSource;

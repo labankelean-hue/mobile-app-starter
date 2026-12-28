@@ -28,6 +28,7 @@ type Row =
   | { key: string; kind: "videos" }
   | { key: string; kind: "photos" }
   | { key: string; kind: "community"; community: Community }
+  | { key: string; kind: "createGroup" }
   | { key: string; kind: "person"; user: User }
   | { key: string; kind: "post"; post: Post }
   | { key: string; kind: "note"; text: string };
@@ -40,6 +41,7 @@ const browse: Row[] = [
   { key: "h-events", kind: "heading", title: "Upcoming events" },
   { key: "events", kind: "events" },
   { key: "h-clubs", kind: "heading", title: "Clubs for you" },
+  { key: "create-group", kind: "createGroup" },
 ];
 
 export default function ExploreScreen() {
@@ -220,6 +222,23 @@ export default function ExploreScreen() {
                   </View>
                   <PillButton on={item.user.isFollowing} onLabel="Following" offLabel="Follow" label={item.user.isFollowing ? `Unfollow ${item.user.name}` : `Follow ${item.user.name}`} onPress={() => follow.mutate(item.user)} />
                 </View>
+              );
+            case "createGroup":
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Create a group"
+                  onPress={() => router.push("/create-group")}
+                  className="mx-inset mb-item flex-row items-center gap-item rounded-card border border-dashed border-primary/50 bg-card/60 p-inset active:opacity-70"
+                >
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/15">
+                    <Icon name="plus" size={22} color={c.primary} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-[16px] font-bold">Create a group</Text>
+                    <Text className="text-[13px] text-muted-foreground">Start a new club or society</Text>
+                  </View>
+                </Pressable>
               );
             case "community":
               return (

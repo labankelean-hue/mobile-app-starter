@@ -3,7 +3,7 @@ import { clearTokens, readTokens, type Tokens, writeTokens } from "./tokens";
 // The one place that talks HTTP to the Django API. Screens never call fetch: they go through lib/data.
 // No endpoint paths live here: they are added to lib/data/api.ts from the backend's OpenAPI contract.
 
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? "";
+export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
 const TIMEOUT_MS = 15_000;
 
 export class ApiError extends Error {

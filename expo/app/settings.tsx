@@ -4,9 +4,12 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Toggle } from "@/components/native";
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { signOut } from "@/lib/api/auth";
 import { usingSampleData } from "@/lib/data";
 import { readable } from "@/lib/layout";
+import { setSession } from "@/lib/session";
 
 const KEY = "tumconnect.settings";
 const defaults = { privateAccount: false, showActive: true, personalised: true };
@@ -50,6 +53,15 @@ export default function SettingsScreen() {
             ? "TUM Connect is showing example campus posts, people and messages. Signing in with your own account arrives when the app is connected to the university's server."
             : "Signed in."}
         </Text>
+        <Button
+          variant="tinted"
+          onPress={async () => {
+            await signOut().catch(() => {});
+            setSession("signed-out");
+          }}
+        >
+          Log out
+        </Button>
       </View>
     </ScrollView>
   );

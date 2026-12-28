@@ -1,6 +1,6 @@
 import { type InfiniteData, type QueryClient, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { CampusEvent, Community, Conversation, FeedType, Message, NewPost, Page, Post, ProfileUpdate, User } from "@/lib/api/contracts";
+import type { CampusEvent, Community, CommunityCategory, Conversation, FeedType, Message, NewCommunity, NewPost, Page, Post, ProfileUpdate, User } from "@/lib/api/contracts";
 
 import { data } from "./data";
 
@@ -23,6 +23,7 @@ export const keys = {
   trending: ["trending"] as const,
   suggested: ["suggested"] as const,
   communityPosts: (name: string) => ["community-posts", name] as const,
+  communityCategories: ["community-categories"] as const,
 };
 
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: () => data.me(), staleTime: Infinity });
@@ -52,6 +53,15 @@ export const useTrending = () => useQuery({ queryKey: keys.trending, queryFn: ()
 export const useSuggested = () => useQuery({ queryKey: keys.suggested, queryFn: () => data.suggestedPeople() });
 export const useCommunityPosts = (name: string | undefined) =>
   useQuery({ queryKey: keys.communityPosts(name ?? ""), queryFn: () => data.communityPosts(name ?? ""), enabled: !!name });
+export const useCommunityCategories = () => useQuery({ queryKey: keys.communityCategories, queryFn: () => data.communityCategories(), staleTime: Infinity });
+
+export function useCreateCommunity() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: NewCommunity) => data.createCommunity(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.communities }),
+  });
+}
 
 export function useToggleFollow() {
   const qc = useQueryClient();

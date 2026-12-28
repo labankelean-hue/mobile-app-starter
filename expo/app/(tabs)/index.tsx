@@ -65,9 +65,10 @@ export default function HomeScreen() {
   const header = (
     <View className="gap-inset pb-inline">
       <View className="flex-row items-center px-inset pt-stack">
-        <Display size={24} style={{ color: c.navy }} className="flex-1">
-          TUM <Display size={24} style={{ color: c.primary }}>Connect</Display>
-        </Display>
+        <View className="flex-1 flex-row items-baseline">
+          <Display size={24} style={{ color: c.navy }}>TUM </Display>
+          <Display size={24} style={{ color: c.primary }}>Connect</Display>
+        </View>
         <IconButton icon="search" label="Search" onPress={() => router.push("/explore")} />
         <View>
           <IconButton icon="bell" label={unread ? `Notifications, ${unread} new` : "Notifications"} onPress={() => router.push("/notifications")} />

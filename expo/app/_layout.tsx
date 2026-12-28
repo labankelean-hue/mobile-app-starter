@@ -4,10 +4,10 @@ import "../global.css";
 import Constants from "expo-constants";
 import { Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, useFonts } from "@expo-google-fonts/manrope";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack, ThemeProvider } from "expo-router";
+import { router, Stack, ThemeProvider, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -20,6 +20,7 @@ import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { shouldRetry } from "../lib/api/client";
+import { refreshSession, useSession } from "../lib/session";
 import { fonts, navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -67,6 +68,20 @@ export default function RootLayout() {
   const entranceReady = useEntranceReady();
   const colors = useThemeColors();
   const [fontsReady] = useFonts({ Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
+  const session = useSession();
+  const segments = useSegments();
+
+  useEffect(() => {
+    void refreshSession();
+  }, []);
+
+  // Signed-out users only see the login screen; signed-in users never land on it.
+  useEffect(() => {
+    if (session === "unknown") return;
+    const onAuthScreen = segments[0] === "login";
+    if (session === "signed-out" && !onAuthScreen) router.replace("/login");
+    else if (session === "signed-in" && onAuthScreen) router.replace("/");
+  }, [session, segments]);
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -109,6 +124,7 @@ export default function RootLayout() {
                     }}
                   >
                     <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="login" options={{ headerShown: false }} />
                     <Stack.Screen name="post/[id]" options={{ headerShown: true, title: "Post" }} />
                     <Stack.Screen name="chat/[id]" options={{ headerShown: true, title: "" }} />
                     <Stack.Screen name="notifications" options={{ headerShown: true, title: "Notifications" }} />
@@ -117,6 +133,7 @@ export default function RootLayout() {
                     <Stack.Screen name="event/[id]" options={{ headerShown: true, title: "Event" }} />
                     <Stack.Screen name="story/[id]" />
                     <Stack.Screen name="edit-profile" options={{ headerShown: true, title: "Edit profile", presentation: "modal" }} />
+                    <Stack.Screen name="create-group" options={{ headerShown: true, title: "Create group", presentation: "modal" }} />
                   </Stack>
                 </ExpandHost>
                 <ToastHost />
