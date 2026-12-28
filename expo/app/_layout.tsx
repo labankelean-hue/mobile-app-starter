@@ -2,7 +2,7 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 import Constants from "expo-constants";
-import { BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold, useFonts } from "@expo-google-fonts/bricolage-grotesque";
+import { Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, useFonts } from "@expo-google-fonts/manrope";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -20,7 +20,7 @@ import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { shouldRetry } from "../lib/api/client";
-import { navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
+import { fonts, navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -66,7 +66,7 @@ export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
   const colors = useThemeColors();
-  const [fontsReady] = useFonts({ BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
+  const [fontsReady] = useFonts({ Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -103,6 +103,7 @@ export default function RootLayout() {
                       ...platformStackOptions,
                       headerShadowVisible: false,
                       headerBackButtonDisplayMode: "minimal",
+                      headerTitleStyle: { fontFamily: fonts.bold },
                       headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
                       contentStyle: { backgroundColor: colors.background },
                     }}
@@ -112,7 +113,11 @@ export default function RootLayout() {
                     <Stack.Screen name="chat/[id]" options={{ headerShown: true, title: "" }} />
                     <Stack.Screen name="notifications" options={{ headerShown: true, title: "Notifications" }} />
                     <Stack.Screen name="settings" options={{ headerShown: true, title: "Settings" }} />
-                    <Stack.Screen name="compose" options={{ headerShown: true, title: "New post", presentation: "modal" }} />
+                    <Stack.Screen name="club/[id]" options={{ headerShown: true, title: "" }} />
+                    <Stack.Screen name="event/[id]" options={{ headerShown: true, title: "Event" }} />
+                    <Stack.Screen name="videos" />
+                    <Stack.Screen name="story/[id]" />
+                    <Stack.Screen name="edit-profile" options={{ headerShown: true, title: "Edit profile", presentation: "modal" }} />
                   </Stack>
                 </ExpandHost>
                 <ToastHost />

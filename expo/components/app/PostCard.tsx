@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, Share, View } from "react-native";
 
 import { AnchoredMenu } from "@/components/native/AnchoredMenu";
 import { Text } from "@/components/ui/Text";
@@ -10,10 +10,12 @@ import type { Post } from "@/lib/api/contracts";
 import { imageFor } from "@/lib/data/images";
 import { tick } from "@/lib/haptics";
 import { useBlockUser, useReportPost, useToggleBookmark, useToggleLike } from "@/lib/queries";
+import { useThemeColors } from "@/lib/theme";
 import { compact, timeAgo } from "@/lib/time";
 
 import { Avatar } from "./Avatar";
 import { Highlight } from "./Highlight";
+import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 
 /** One post, the same in the feed, on a profile, in search and on its own screen. */
@@ -23,25 +25,33 @@ export function PostCard({ post, detail }: { post: Post; detail?: boolean }) {
   const report = useReportPost();
   const block = useBlockUser();
   const toast = useToast();
+  const c = useThemeColors();
   const [menu, setMenu] = useState(false);
   const mine = post.author.id === "me";
   const picture = post.image ? imageFor(post.image) : null;
 
   const body = (
-    <View className="gap-item px-margin pt-inset">
-      <View className="flex-row items-center gap-item">
-        <Avatar id={post.author.id} name={post.author.name} />
+    <View className="gap-item pt-inset">
+      <View className="flex-row items-center gap-item px-inset">
+        <Avatar id={post.author.id} name={post.author.name} size={44} />
         <View className="flex-1">
-          <Text className="text-[15px] font-semibold" numberOfLines={1}>
-            {post.author.name}
-          </Text>
+          <View className="flex-row items-center gap-inline">
+            <Text className="shrink text-[15px] font-bold" numberOfLines={1}>
+              {post.author.name}
+            </Text>
+            {post.author.verified ? (
+              <View accessibilityLabel="Verified" accessibilityRole="image">
+                <Icon name="verified" size={16} color={c.primary} />
+              </View>
+            ) : null}
+          </View>
           <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
             {`@${post.author.handle}  ${timeAgo(post.createdAt)}`}
           </Text>
         </View>
         {post.community ? <Highlight>{post.community}</Highlight> : null}
       </View>
-      <Text className="text-[17px] leading-[24px]" selectable={detail}>
+      <Text className="px-inset text-[16px] leading-[24px]" selectable={detail}>
         {post.body}
       </Text>
       {picture ? (
@@ -50,15 +60,22 @@ export function PostCard({ post, detail }: { post: Post; detail?: boolean }) {
           contentFit="cover"
           transition={200}
           accessibilityLabel={`Photo from ${post.author.name}`}
-          style={{ width: "100%", aspectRatio: picture.ratio, borderRadius: 22 }}
-          className="border-hairline border-foreground/10"
+          style={{ width: "100%", aspectRatio: picture.ratio }}
         />
       ) : null}
     </View>
   );
 
+  const share = async () => {
+    try {
+      await Share.share({ message: `${post.author.name} on TUM Connect: ${post.body}` });
+    } catch {
+      toast.show({ message: "Sharing isn't available on this device." });
+    }
+  };
+
   return (
-    <View>
+    <View style={{ boxShadow: c.shadow }} className="mx-inset overflow-hidden rounded-card bg-card">
       {detail ? (
         body
       ) : (
@@ -66,9 +83,12 @@ export function PostCard({ post, detail }: { post: Post; detail?: boolean }) {
           {body}
         </Pressable>
       )}
-      <View className="flex-row items-center px-[10px] pb-stack pt-inline">
+      <View className="flex-row items-center px-[6px] py-inline">
         <IconButton
-          icon={post.liked ? "heart.fill" : "heart"}
+          icon="heart"
+          filled
+          tone="like"
+          pop
           label={post.liked ? "Unlike" : "Like"}
           count={compact(post.likes)}
           active={post.liked}
@@ -79,15 +99,17 @@ export function PostCard({ post, detail }: { post: Post; detail?: boolean }) {
           }}
         />
         <IconButton
-          icon="bubble"
+          icon="comment"
           label="Comments"
           count={compact(post.comments)}
           className="px-[10px]"
           onPress={detail ? undefined : () => router.push(`/post/${post.id}`)}
         />
+        <IconButton icon="share" label="Share" className="px-[10px]" onPress={share} />
         <View className="flex-1" />
         <IconButton
-          icon={post.bookmarked ? "bookmark.fill" : "bookmark"}
+          icon="bookmark"
+          filled
           label={post.bookmarked ? "Remove from saved" : "Save"}
           active={post.bookmarked}
           onPress={() => {
@@ -98,7 +120,7 @@ export function PostCard({ post, detail }: { post: Post; detail?: boolean }) {
         />
         {mine ? null : (
           <View>
-            <IconButton icon="ellipsis" label="More" onPress={() => setMenu(true)} />
+            <IconButton icon="more" label="More" onPress={() => setMenu(true)} />
             <AnchoredMenu
               open={menu}
               onClose={() => setMenu(false)}
@@ -130,6 +152,7 @@ export function PostCard({ post, detail }: { post: Post; detail?: boolean }) {
   );
 }
 
+/** The space between two post cards. */
 export function PostSeparator() {
-  return <View className="ml-margin h-hairline bg-border" />;
+  return <View className="h-item" />;
 }

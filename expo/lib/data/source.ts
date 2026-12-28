@@ -1,10 +1,16 @@
 import type {
-  CampusEvent, Comment, Community, Conversation, FeedType, Message, NewPost, Notification, Page, Post, SearchResults, User,
+  CampusEvent, Comment, Community, Conversation, FeedType, Message, NewPost, Notification, Page, Post, ProfileUpdate, SearchResults, Story, User,
 } from "@/lib/api/contracts";
 
 /** Everything the screens can ask for. `mock.ts` answers with sample content; the Django layer will answer the same way. */
 export interface DataSource {
   me(): Promise<User>;
+  updateMe(update: ProfileUpdate): Promise<User>;
+  stories(): Promise<Story[]>;
+  trending(): Promise<string[]>;
+  suggestedPeople(): Promise<User[]>;
+  setFollowing(userId: string, following: boolean): Promise<void>;
+  communityPosts(name: string): Promise<Post[]>;
   feed(type: FeedType, cursor: string | null, signal?: AbortSignal): Promise<Page<Post>>;
   post(id: string): Promise<Post>;
   postsBy(userId: string): Promise<Post[]>;

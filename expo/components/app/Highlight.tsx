@@ -1,12 +1,17 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
-import { highlight } from "@/lib/theme";
+import { Text } from "@/components/ui/Text";
+import { useThemeColors } from "@/lib/theme";
 
-/** A word run over with the highlighter: community names, what is live, what is new. */
-export function Highlight({ children }: { children: string }) {
+/** A small label on a post or a card: a club name in a soft blue, or what is live in coral. */
+export function Highlight({ children, tone = "soft" }: { children: string; tone?: "soft" | "live" }) {
+  const c = useThemeColors();
+  const live = tone === "live";
   return (
-    <View style={{ backgroundColor: highlight.fill, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1, alignSelf: "flex-start", transform: [{ rotate: "-1deg" }] }}>
-      <Text style={{ color: highlight.ink, fontSize: 13, lineHeight: 18, fontWeight: "600" }}>{children}</Text>
+    <View style={{ backgroundColor: live ? c.coral : c.primaryTint, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, alignSelf: "flex-start" }}>
+      <Text style={{ color: live ? c.navy === c.foreground ? c.background : c.navy : c.primary }} className="text-[13px] font-semibold" numberOfLines={1}>
+        {children}
+      </Text>
     </View>
   );
 }

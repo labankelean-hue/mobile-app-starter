@@ -12,21 +12,13 @@ export function ComposerBar({ placeholder, onSend, onPhoto, photoDisabled }: { p
   const insets = useSafeAreaInsets();
   const ready = text.trim().length > 0;
   return (
-    <View style={{ paddingBottom: Math.max(insets.bottom, 8) }} className="flex-row items-end gap-inline border-t-hairline border-border bg-background px-stack pt-stack">
+    <View style={{ paddingBottom: Math.max(insets.bottom, 8) }} className="flex-row items-end gap-inline bg-card px-stack pt-stack">
       {onPhoto ? (
-        <IconButton icon="photo" label={photoDisabled ? "Photos need the newest version of the app" : "Send a photo"} onPress={onPhoto} disabled={photoDisabled} />
+        <IconButton icon="image" label={photoDisabled ? "Photos need the newest version of the app" : "Send a photo"} onPress={onPhoto} disabled={photoDisabled} />
       ) : null}
-      <Input
-        value={text}
-        onChangeText={setText}
-        placeholder={placeholder}
-        accessibilityLabel={placeholder}
-        multiline
-        rows={1}
-        className="max-h-[120px] flex-1 rounded-card"
-      />
+      <Input value={text} onChangeText={setText} placeholder={placeholder} accessibilityLabel={placeholder} multiline rows={1} className="max-h-[120px] flex-1 rounded-card" />
       <IconButton
-        icon="paperplane.fill"
+        icon="send"
         label="Send"
         active={ready}
         disabled={!ready}

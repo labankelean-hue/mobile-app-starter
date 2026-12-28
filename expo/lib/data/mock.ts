@@ -1,4 +1,4 @@
-import type { CampusEvent, Comment, Community, Conversation, Message, Notification, Post, User } from "@/lib/api/contracts";
+import type { CampusEvent, Comment, Community, Conversation, Message, Notification, Post, Story, User } from "@/lib/api/contracts";
 
 import { paginate } from "./paginate";
 import type { DataSource } from "./source";
@@ -13,9 +13,9 @@ let seq = 1000;
 const nextId = (p: string) => `${p}${++seq}`;
 
 const u = (id: string, name: string, handle: string, course: string, bio: string, followers: number, following: number, isFollowing: boolean): User =>
-  ({ id, name, handle, course, bio, followers, following, isFollowing });
+  ({ id, name, handle, course, bio, followers, following, isFollowing, verified: ["me", "u2", "u6"].includes(id) });
 
-const me = u("me", "Amina Said", "amina.said", "BSc Mechatronic Engineering, Year 3", "Robotics Club lead. Builds things that roll, sometimes on purpose.", 412, 268, false);
+let me = u("me", "Amina Said", "amina.said", "BSc Mechatronic Engineering, Year 3", "Robotics Club lead. Builds things that roll, sometimes on purpose.", 412, 268, false);
 const brian = u("u1", "Brian Otieno", "brian.o", "BSc Computer Science, Year 2", "Coast Coders. Chapati enthusiast.", 890, 301, true);
 const zawadi = u("u2", "Zawadi Mwangi", "zawadi", "BSc Marine Engineering, Year 4", "Ships, tides and deadlines.", 1240, 412, true);
 const hassan = u("u3", "Hassan Ali", "hassan.ali", "Diploma in Civil Engineering", "Sharks FC number 9.", 655, 190, true);
@@ -23,21 +23,21 @@ const faith = u("u4", "Faith Wanjiru", "faithw", "BCom Finance, Year 1", "New he
 const kelvin = u("u5", "Kelvin Mutua", "kelvin.mutua", "BSc Electrical Engineering, Year 3", "Sound guy at every campus gig.", 508, 377, false);
 const mwana = u("u6", "Mwanaisha Juma", "mwanaisha", "BA Journalism, Year 2", "Writes for the TUM Voice.", 2103, 512, true);
 const dennis = u("u7", "Dennis Kiprop", "kiprop", "BSc Mathematics, Year 4", "Class rep. Ask me about the timetable.", 344, 198, false);
-const people = [brian, zawadi, hassan, faith, kelvin, mwana, dennis];
+let people = [brian, zawadi, hassan, faith, kelvin, mwana, dennis];
 
 const p = (id: string, author: User, minutesAgo: number, body: string, community: string | null, image: string | null, likes: number, comments: number, liked = false, bookmarked = false): Post =>
   ({ id, author, community, body, image, createdAt: now - minutesAgo * MIN, likes, liked, bookmarked, comments });
 
 let posts: Post[] = [
-  p("p1", brian, 14, "36 hours in and our tide-alert app finally sends a text when the ferry queue passes 40 minutes. Judges come round at 4.", "Coast Coders", "hackathon", 128, 2, true),
-  p("p2", mwana, 52, "Library closes at 10pm all of exam week, not 8. Confirmed with the desk this morning.", null, null, 311, 1, false, true),
-  p("p3", hassan, 95, "Sharks 2, Pwani 1. Last-minute header. See you all at the semis on Saturday.", "TUM Sharks FC", "football", 402, 2, true),
+  p("p1", brian, 14, "36 hours in and our tide-alert app finally sends a text when the ferry queue passes 40 minutes. Judges come round at 4. #HackTheCoast", "Coast Coders", "hackathon", 128, 2, true),
+  p("p2", mwana, 52, "Library closes at 10pm all of exam week, not 8. Confirmed with the desk this morning. #ExamWeek", null, null, 311, 1, false, true),
+  p("p3", hassan, 95, "Sharks 2, Pwani 1. Last-minute header. See you all at the semis on Saturday. #SharksFC", "TUM Sharks FC", "football", 402, 2, true),
   p("p4", me, 180, "Line follower finally takes the sharp corner without leaving the table. Third chassis was the charm.", "Robotics Club", "robotics", 96, 1),
   p("p5", zawadi, 260, "Window seat, second floor, sea breeze. If you know, you know.", null, "library", 187, 0),
-  p("p6", kelvin, 400, "Open mic last night was something else. Thank you to everyone who stayed for the last set.", "Drama Society", "concert", 254, 0, false, true),
+  p("p6", kelvin, 400, "Open mic last night was something else. Thank you to everyone who stayed for the last set. #OpenMic", "Drama Society", "concert", 254, 0, false, true),
   p("p7", dennis, 610, "Maths 4 timetable change: Thursday's Real Analysis moves to LH 3, same time.", "Mathematics '27", null, 41, 0),
   p("p8", faith, 800, "Where does a first year find decent mahamri near the main gate before 8am?", null, null, 63, 0),
-  p("p9", zawadi, 1500, "Four years, one gown. Marine Engineering class of this year, we made it.", "Marine Engineering", "graduation", 932, 0, true),
+  p("p9", zawadi, 1500, "Four years, one gown. Marine Engineering class of this year, we made it. #Graduation", "Marine Engineering", "graduation", 932, 0, true),
   p("p10", brian, 2100, "Selling a barely used scientific calculator, Casio fx-991. Message me.", null, null, 12, 0),
   p("p11", mwana, 2900, "TUM Voice is looking for two photographers for next term. Portfolio not required, curiosity is.", null, null, 77, 0),
   p("p12", hassan, 4300, "Training moves to 5pm this week because of the heat. Bring water.", "TUM Sharks FC", null, 58, 0),
@@ -53,11 +53,11 @@ let comments: Comment[] = [
 ];
 
 let conversations: Conversation[] = [
-  { id: "t1", title: "Robotics Club", isGroup: true, members: [brian, kelvin, dennis], lastMessage: "Kelvin: I can bring the spare motor driver", lastAt: now - 8 * MIN, unread: 3 },
-  { id: "t2", title: "Zawadi Mwangi", isGroup: false, members: [zawadi], lastMessage: "Same window seat tomorrow?", lastAt: now - 47 * MIN, unread: 1 },
-  { id: "t3", title: "Brian Otieno", isGroup: false, members: [brian], lastMessage: "You: Send the link when it is live", lastAt: now - 3 * HOUR, unread: 0 },
-  { id: "t4", title: "Mechatronics Year 3", isGroup: true, members: [dennis, faith, hassan], lastMessage: "Dennis: Lab report is due Friday noon", lastAt: now - 22 * HOUR, unread: 0 },
-  { id: "t5", title: "Mwanaisha Juma", isGroup: false, members: [mwana], lastMessage: "Can I quote you for the Voice?", lastAt: now - 50 * HOUR, unread: 0 },
+  { id: "t1", title: "Robotics Club", isGroup: true, members: [brian, kelvin, dennis], lastMessage: "Kelvin: I can bring the spare motor driver", lastAt: now - 8 * MIN, unread: 3, online: false },
+  { id: "t2", title: "Zawadi Mwangi", isGroup: false, members: [zawadi], lastMessage: "Same window seat tomorrow?", lastAt: now - 47 * MIN, unread: 1, online: true },
+  { id: "t3", title: "Brian Otieno", isGroup: false, members: [brian], lastMessage: "You: Send the link when it is live", lastAt: now - 3 * HOUR, unread: 0, online: true },
+  { id: "t4", title: "Mechatronics Year 3", isGroup: true, members: [dennis, faith, hassan], lastMessage: "Dennis: Lab report is due Friday noon", lastAt: now - 22 * HOUR, unread: 0, online: false },
+  { id: "t5", title: "Mwanaisha Juma", isGroup: false, members: [mwana], lastMessage: "Can I quote you for the Voice?", lastAt: now - 50 * HOUR, unread: 0, online: false },
 ];
 
 const m = (id: string, conversationId: string, authorId: string, minutesAgo: number, body: string, seen = true): Message =>
@@ -95,11 +95,22 @@ let communities: Community[] = [
 ];
 
 let events: CampusEvent[] = [
-  { id: "e1", title: "Hack the Coast", place: "Lecture Hall 1", startsAt: now - 2 * HOUR, going: 212, attending: true, live: true, image: "hackathon" },
-  { id: "e2", title: "Open mic night", place: "Amphitheatre", startsAt: now + 5 * HOUR, going: 148, attending: false, live: false, image: "concert" },
-  { id: "e3", title: "Sharks vs Mombasa Poly", place: "Main pitch", startsAt: now + 50 * HOUR, going: 530, attending: false, live: false, image: "football" },
-  { id: "e4", title: "Graduation rehearsal", place: "Graduation Square", startsAt: now + 96 * HOUR, going: 870, attending: false, live: false, image: "graduation" },
+  { id: "e1", title: "Hack the Coast", place: "Lecture Hall 1", startsAt: now - 2 * HOUR, going: 212, attending: true, live: true, image: "hackathon", organizer: "Coast Coders" },
+  { id: "e2", title: "Open mic night", place: "Amphitheatre", startsAt: now + 5 * HOUR, going: 148, attending: false, live: false, image: "concert", organizer: "Drama Society" },
+  { id: "e3", title: "Sharks vs Mombasa Poly", place: "Main pitch", startsAt: now + 50 * HOUR, going: 530, attending: false, live: false, image: "football", organizer: "TUM Sharks FC" },
+  { id: "e4", title: "Graduation rehearsal", place: "Graduation Square", startsAt: now + 96 * HOUR, going: 870, attending: false, live: false, image: "graduation", organizer: "Office of the Registrar" },
 ];
+
+const stories: Story[] = [
+  { id: "s0", name: "Your story", avatarId: "me", isClub: false, own: true, image: null },
+  { id: "s1", name: "Zawadi", avatarId: "u2", isClub: false, own: false, image: "library" },
+  { id: "s2", name: "Robotics Club", avatarId: "g1", isClub: true, own: false, image: "robotics" },
+  { id: "s3", name: "Hassan", avatarId: "u3", isClub: false, own: false, image: "football" },
+  { id: "s4", name: "Coast Coders", avatarId: "g2", isClub: true, own: false, image: "hackathon" },
+  { id: "s5", name: "Kelvin", avatarId: "u5", isClub: false, own: false, image: "concert" },
+];
+const trending = ["#HackTheCoast", "#ExamWeek", "#SharksFC", "#OpenMic", "#Graduation"];
+const suggestedIds = ["u4", "u5", "u7"];
 
 const blocked = new Set<string>();
 const reports: { postId: string; reason: string; at: number }[] = [];
@@ -118,9 +129,38 @@ export const mockSource: DataSource = {
     await wait(100);
     return me;
   },
+  async updateMe(update) {
+    await wait(300);
+    me = { ...me, ...update };
+    posts = posts.map((x) => (x.author.id === "me" ? { ...x, author: me } : x));
+    return me;
+  },
+  async stories() {
+    await wait(200);
+    return stories;
+  },
+  async trending() {
+    await wait(200);
+    return trending;
+  },
+  async suggestedPeople() {
+    await wait();
+    return people.filter((x) => suggestedIds.includes(x.id) && !blocked.has(x.id));
+  },
+  async setFollowing(userId, following) {
+    await wait(200);
+    people = people.map((x) => (x.id === userId && x.isFollowing !== following ? { ...x, isFollowing: following, followers: x.followers + (following ? 1 : -1) } : x));
+    const fresh = people.find((x) => x.id === userId);
+    if (fresh) posts = posts.map((x) => (x.author.id === userId ? { ...x, author: fresh } : x));
+  },
+  async communityPosts(name) {
+    await wait();
+    return visible().filter((x) => x.community === name);
+  },
   async feed(type, cursor) {
     await wait(450);
-    const list = type === "following" ? visible().filter((x) => x.author.isFollowing) : visible();
+    const all = visible();
+    const list = type === "following" ? all.filter((x) => x.author.isFollowing) : type === "campus" ? all.filter((x) => x.community) : all;
     return paginate(list, cursor, 5);
   },
   async post(id) {

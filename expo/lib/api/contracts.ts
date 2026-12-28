@@ -12,6 +12,7 @@ export const UserSchema = z.object({
   followers: z.number(),
   following: z.number(),
   isFollowing: z.boolean(),
+  verified: z.boolean(),
 });
 export type User = z.infer<typeof UserSchema>;
 
@@ -47,6 +48,7 @@ export const ConversationSchema = z.object({
   lastMessage: z.string(),
   lastAt: z.number(),
   unread: z.number(),
+  online: z.boolean(),
 });
 export type Conversation = z.infer<typeof ConversationSchema>;
 
@@ -89,12 +91,13 @@ export const EventSchema = z.object({
   going: z.number(),
   attending: z.boolean(),
   live: z.boolean(),
+  organizer: z.string(),
   image: z.string().nullable(),
 });
 export type CampusEvent = z.infer<typeof EventSchema>;
 
 export type Page<T> = { items: T[]; nextCursor: string | null };
-export type FeedType = "for-you" | "following";
+export type FeedType = "for-you" | "following" | "campus";
 
 export const NewPostSchema = z.object({
   body: z.string().trim().min(1, "Write something first").max(600, "Keep it under 600 characters"),
@@ -104,3 +107,21 @@ export const NewPostSchema = z.object({
 export type NewPost = z.infer<typeof NewPostSchema>;
 
 export type SearchResults = { people: User[]; communities: Community[]; posts: Post[] };
+
+export const StorySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  avatarId: z.string(),
+  isClub: z.boolean(),
+  /** The signed-in person's own slot, which starts a new post. */
+  own: z.boolean(),
+  image: z.string().nullable(),
+});
+export type Story = z.infer<typeof StorySchema>;
+
+export const ProfileUpdateSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(50, "Keep your name under 50 characters"),
+  course: z.string().trim().max(80, "Keep your course under 80 characters"),
+  bio: z.string().trim().max(160, "Keep your bio under 160 characters"),
+});
+export type ProfileUpdate = z.infer<typeof ProfileUpdateSchema>;

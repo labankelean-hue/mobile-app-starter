@@ -13,38 +13,48 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#ffffff",
-    foreground: "#11132a",
-    card: "#f4f5f9",
-    cardForeground: "#11132a",
-    primary: "#2b3fd6",
+    background: "#f7f8fc",
+    foreground: "#171b2d",
+    card: "#ffffff",
+    cardForeground: "#171b2d",
+    primary: "#426bff",
     primaryForeground: "#ffffff",
-    secondary: "#ecedf3",
-    secondaryForeground: "#11132a",
-    muted: "#ecedf3",
-    mutedForeground: "#5b5e76",
-    destructive: "#c8102e",
+    secondary: "#eceff7",
+    secondaryForeground: "#171b2d",
+    muted: "#eceff7",
+    mutedForeground: "#666e82",
+    destructive: "#d62839",
     destructiveForeground: "#ffffff",
-    border: "#e4e5ec",
-    input: "#ecedf3",
-    primaryTint: "#dfe3fa",
+    border: "#e4e7f0",
+    input: "#eceff7",
+    primaryTint: "#dfe6ff",
+    navy: "#101b36",
+    coral: "#ff6b6b",
+    like: "#e5484d",
+    online: "#1f9d55",
+    shadow: "0px 1px 2px rgba(16,27,54,0.04), 0px 10px 24px rgba(16,27,54,0.06)",
   },
   dark: {
-    background: "#0b0d1a",
-    foreground: "#f2f3fa",
-    card: "#171a2c",
-    cardForeground: "#f2f3fa",
-    primary: "#8c9bff",
-    primaryForeground: "#0b0d1a",
-    secondary: "#1f2338",
-    secondaryForeground: "#f2f3fa",
-    muted: "#1f2338",
-    mutedForeground: "#a2a6c0",
+    background: "#0b1020",
+    foreground: "#f2f4fb",
+    card: "#151c33",
+    cardForeground: "#f2f4fb",
+    primary: "#7a97ff",
+    primaryForeground: "#0b1020",
+    secondary: "#1d2542",
+    secondaryForeground: "#f2f4fb",
+    muted: "#1d2542",
+    mutedForeground: "#a0a8bd",
     destructive: "#ff6b6b",
-    destructiveForeground: "#0b0d1a",
-    border: "#2a2e46",
-    input: "#1f2338",
-    primaryTint: "#252b55",
+    destructiveForeground: "#0b1020",
+    border: "#262f4d",
+    input: "#1d2542",
+    primaryTint: "#232f5c",
+    navy: "#f2f4fb",
+    coral: "#ff6b6b",
+    like: "#ff6b6b",
+    online: "#4ccf83",
+    shadow: "0px 0px 0px rgba(0,0,0,0)",
   },
 } as const;
 
@@ -91,10 +101,10 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   dark: navigationTheme("dark", DarkTheme),
 };
 
-// The idea: a campus noticeboard — notes in ballpoint blue, what is new or live run over with a highlighter. Motion verb: pin.
-/** Highlighter lime and the ink set on it; the same in light and dark, as a marker is. */
-export const highlight = { fill: "#d9f24b", ink: "#14162b" } as const;
+// The idea: the digital home of the TUM community — navy for the brand, electric blue for what you can do, coral for what is alive.
+// Beyond the semantic tokens, each scheme carries: `navy` (brand ink), `coral` (live, unread), `like` (coral dark enough for an
+// icon on white), `online`, `primaryTint` and `shadow` (the one depth style for cards; none in the dark).
 /** Avatar grounds: one lightness and chroma, the hue picked from the person's id. */
 export const avatarHues = ["#4f7fd9", "#b0649f", "#3f9a8a", "#c2743f", "#7a72d6", "#5f9a4c"] as const;
-/** Display face (Bricolage Grotesque), loaded in app/_layout.tsx. */
-export const displayFont = { bold: "BricolageGrotesque_700Bold", heavy: "BricolageGrotesque_800ExtraBold" } as const;
+/** Manrope, loaded in app/_layout.tsx. A custom face needs one family name per weight. */
+export const fonts = { medium: "Manrope_500Medium", semibold: "Manrope_600SemiBold", bold: "Manrope_700Bold", heavy: "Manrope_800ExtraBold" } as const;

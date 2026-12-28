@@ -1,6 +1,6 @@
 import { type InfiniteData, type QueryClient, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { CampusEvent, Community, Conversation, FeedType, Message, NewPost, Page, Post } from "@/lib/api/contracts";
+import type { CampusEvent, Community, Conversation, FeedType, Message, NewPost, Page, Post, ProfileUpdate, User } from "@/lib/api/contracts";
 
 import { data } from "./data";
 
@@ -19,6 +19,10 @@ export const keys = {
   communities: ["communities"] as const,
   events: ["events"] as const,
   search: (q: string) => ["search", q] as const,
+  stories: ["stories"] as const,
+  trending: ["trending"] as const,
+  suggested: ["suggested"] as const,
+  communityPosts: (name: string) => ["community-posts", name] as const,
 };
 
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: () => data.me(), staleTime: Infinity });
@@ -43,6 +47,40 @@ export const useEvents = () => useQuery({ queryKey: keys.events, queryFn: () => 
 export const useSearch = (query: string) =>
   useQuery({ queryKey: keys.search(query), queryFn: ({ signal }) => data.search(query, signal), enabled: query.trim().length > 1 });
 
+export const useStories = () => useQuery({ queryKey: keys.stories, queryFn: () => data.stories() });
+export const useTrending = () => useQuery({ queryKey: keys.trending, queryFn: () => data.trending(), staleTime: 5 * 60_000 });
+export const useSuggested = () => useQuery({ queryKey: keys.suggested, queryFn: () => data.suggestedPeople() });
+export const useCommunityPosts = (name: string | undefined) =>
+  useQuery({ queryKey: keys.communityPosts(name ?? ""), queryFn: () => data.communityPosts(name ?? ""), enabled: !!name });
+
+export function useToggleFollow() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (user: User) => data.setFollowing(user.id, !user.isFollowing),
+    onMutate: (user) =>
+      qc.setQueryData<User[]>(keys.suggested, (old) =>
+        old?.map((x) => (x.id === user.id ? { ...x, isFollowing: !user.isFollowing, followers: x.followers + (user.isFollowing ? -1 : 1) } : x)),
+      ),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: keys.suggested });
+      qc.invalidateQueries({ queryKey: ["feed"] });
+      qc.invalidateQueries({ queryKey: ["search"] });
+    },
+  });
+}
+
+export function useUpdateMe() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (update: ProfileUpdate) => data.updateMe(update),
+    onSuccess: (me) => {
+      qc.setQueryData(keys.me, me);
+      qc.invalidateQueries({ queryKey: ["feed"] });
+      qc.invalidateQueries({ queryKey: ["posts-by"] });
+    },
+  });
+}
+
 /** Applies one change to a post wherever it is cached: both feeds, its own screen, profile and saved lists. */
 function patchPost(qc: QueryClient, id: string, change: (post: Post) => Post) {
   const one = (post: Post) => (post.id === id ? change(post) : post);
@@ -52,6 +90,7 @@ function patchPost(qc: QueryClient, id: string, change: (post: Post) => Post) {
   qc.setQueryData<Post>(keys.post(id), (old) => (old ? change(old) : old));
   qc.setQueriesData<Post[]>({ queryKey: ["posts-by"] }, (old) => old?.map(one));
   qc.setQueryData<Post[]>(keys.bookmarks, (old) => old?.map(one));
+  qc.setQueriesData<Post[]>({ queryKey: ["community-posts"] }, (old) => old?.map(one));
 }
 
 export function useToggleLike() {

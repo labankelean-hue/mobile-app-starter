@@ -1,145 +1,148 @@
-import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from "react-native";
 
+import { Avatar } from "@/components/app/Avatar";
 import { Display } from "@/components/app/Display";
-import { Highlight } from "@/components/app/Highlight";
+import { EventCard } from "@/components/app/EventCard";
+import { Icon } from "@/components/app/Icon";
 import { IconButton } from "@/components/app/IconButton";
 import { PostCard, PostSeparator } from "@/components/app/PostCard";
 import { LoadError, PostSkeletons } from "@/components/app/States";
 import { EmptyState, SegmentedControl } from "@/components/native";
-import { TabActionFab } from "@/components/tab-action";
 import { Text } from "@/components/ui/Text";
-import type { CampusEvent, FeedType } from "@/lib/api/contracts";
-import { imageFor } from "@/lib/data/images";
-import { tick } from "@/lib/haptics";
+import type { FeedType, Story } from "@/lib/api/contracts";
 import { readable } from "@/lib/layout";
-import { useEvents, useFeed, useNotifications, useToggleAttending } from "@/lib/queries";
+import { useEvents, useFeed, useMe, useNotifications, useStories } from "@/lib/queries";
 import { useTabInsets } from "@/lib/tab-insets";
-import { tabAction } from "@/lib/tabs";
-import { highlight } from "@/lib/theme";
-import { compact, eventTime } from "@/lib/time";
+import { useThemeColors } from "@/lib/theme";
 
-function EventCard({ event }: { event: CampusEvent }) {
-  const attend = useToggleAttending();
-  const picture = event.image ? imageFor(event.image) : null;
+function StoryBubble({ story }: { story: Story }) {
+  const c = useThemeColors();
+  const avatar = <Avatar id={story.avatarId} name={story.name} size={56} group={story.isClub} />;
   return (
-    <View style={{ width: 232 }} className="gap-stack">
-      <View>
-        {picture ? (
-          <Image source={picture.source} contentFit="cover" transition={200} style={{ width: 232, height: 148, borderRadius: 22 }} className="border-hairline border-foreground/10" />
-        ) : null}
-        {event.live ? (
-          <View className="absolute left-item top-item">
-            <Highlight>Live now</Highlight>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={story.own ? "Add to your story" : `${story.name}'s story`}
+      onPress={() => router.push(story.own ? "/create" : `/story/${story.id}`)}
+      style={{ width: 72 }}
+      className="items-center gap-inline active:opacity-70"
+    >
+      {story.own ? (
+        <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: c.border }} className="items-center justify-center">
+          {avatar}
+          <View style={{ position: "absolute", right: 0, bottom: 0, width: 22, height: 22, borderRadius: 11, backgroundColor: c.primary, borderWidth: 2, borderColor: c.background }} className="items-center justify-center">
+            <Icon name="plus" size={12} color={c.primaryForeground} />
           </View>
-        ) : null}
-      </View>
-      <View className="flex-row items-center gap-stack">
-        <View className="flex-1">
-          <Text className="text-[17px] font-semibold" numberOfLines={1}>
-            {event.title}
-          </Text>
-          <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
-            {`${event.live ? event.place : eventTime(event.startsAt)}, ${compact(event.going)} going`}
-          </Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ selected: event.attending }}
-          accessibilityLabel={event.attending ? `Going to ${event.title}` : `Go to ${event.title}`}
-          onPress={() => {
-            tick();
-            attend.mutate(event);
-          }}
-          className={`min-h-[44px] min-w-[64px] items-center justify-center rounded-control px-item active:opacity-70 ${event.attending ? "bg-primary" : "bg-secondary"}`}
-        >
-          <Text className={`text-[15px] font-semibold ${event.attending ? "text-primary-foreground" : "text-foreground"}`}>
-            {event.attending ? "Going" : "Go"}
-          </Text>
-        </Pressable>
-      </View>
-    </View>
+      ) : (
+        <LinearGradient colors={[c.primary, c.coral]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 68, height: 68, borderRadius: 34, padding: 3 }}>
+          <View style={{ flex: 1, borderRadius: 31, backgroundColor: c.background }} className="items-center justify-center">
+            {avatar}
+          </View>
+        </LinearGradient>
+      )}
+      <Text className="text-[12px] text-muted-foreground" numberOfLines={1}>
+        {story.name}
+      </Text>
+    </Pressable>
   );
 }
 
-export default function FeedScreen() {
+export default function HomeScreen() {
   const [type, setType] = useState<FeedType>("for-you");
+  const c = useThemeColors();
   const feed = useFeed(type);
   const events = useEvents();
+  const stories = useStories();
+  const me = useMe();
   const notifications = useNotifications();
   const pad = useTabInsets();
   const posts = feed.data?.pages.flatMap((page) => page.items) ?? [];
   const unread = notifications.data?.filter((n) => !n.read).length ?? 0;
 
   const header = (
-    <View className="gap-inset pb-stack">
-      <View className="flex-row items-center justify-between px-margin pt-stack">
-        <Display>On campus</Display>
+    <View className="gap-inset pb-inline">
+      <View className="flex-row items-center px-inset pt-stack">
+        <Display size={24} style={{ color: c.navy }} className="flex-1">
+          TUM <Display size={24} style={{ color: c.primary }}>Connect</Display>
+        </Display>
+        <IconButton icon="search" label="Search" onPress={() => router.push("/explore")} />
         <View>
-          <IconButton icon={unread ? "bell.fill" : "bell"} label={unread ? `Notifications, ${unread} new` : "Notifications"} onPress={() => router.push("/notifications")} />
-          {unread ? (
-            <View pointerEvents="none" style={{ position: "absolute", right: 4, top: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: highlight.fill, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: highlight.ink }} className="text-[11px] font-bold">
-                {String(unread)}
-              </Text>
-            </View>
-          ) : null}
+          <IconButton icon="bell" label={unread ? `Notifications, ${unread} new` : "Notifications"} onPress={() => router.push("/notifications")} />
+          {unread ? <View pointerEvents="none" style={{ position: "absolute", right: 9, top: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: c.coral, borderWidth: 2, borderColor: c.background }} /> : null}
         </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={() => router.push("/profile")} className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-70">
+          <Avatar id="me" name={me.data?.name ?? " "} size={32} />
+        </Pressable>
       </View>
       <FlatList
         horizontal
-        data={events.data ?? []}
-        keyExtractor={(e) => e.id}
-        renderItem={({ item }) => <EventCard event={item} />}
+        data={stories.data ?? []}
+        keyExtractor={(s) => s.id}
+        renderItem={({ item }) => <StoryBubble story={item} />}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
-        ListEmptyComponent={events.isPending ? <View style={{ width: 232, height: 200, borderRadius: 22 }} className="bg-muted" /> : undefined}
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
+        ListEmptyComponent={stories.isPending ? <View style={{ width: 68, height: 68, borderRadius: 34 }} className="bg-muted" /> : undefined}
       />
-      <View className="px-margin pt-stack">
+      <View className="px-inset">
         <SegmentedControl
           options={[
-            { label: "For you", value: "for-you" },
+            { label: "For You", value: "for-you" },
             { label: "Following", value: "following" },
+            { label: "Campus", value: "campus" },
           ]}
           value={type}
           onChange={setType}
         />
       </View>
+      {type === "campus" ? (
+        <View className="gap-item">
+          <Text accessibilityRole="header" className="px-inset text-[17px] font-bold">
+            Upcoming events
+          </Text>
+          <FlatList
+            horizontal
+            data={events.data ?? []}
+            keyExtractor={(e) => e.id}
+            renderItem={({ item }) => <EventCard event={item} />}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 12 }}
+          />
+          <Text accessibilityRole="header" className="px-inset text-[17px] font-bold">
+            Club announcements
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 
   return (
-    <View className="flex-1 bg-background">
-      <FlatList
-        data={posts}
-        keyExtractor={(post) => post.id}
-        renderItem={({ item }) => <PostCard post={item} />}
-        ItemSeparatorComponent={PostSeparator}
-        ListHeaderComponent={header}
-        ListEmptyComponent={
-          feed.isPending ? (
-            <PostSkeletons />
-          ) : feed.isError ? (
-            <LoadError what="the feed" onRetry={() => feed.refetch()} />
-          ) : (
-            <EmptyState
-              title="Nothing here yet"
-              description="Posts from people you follow show up here."
-              action={{ label: "Find people", onPress: () => router.push("/explore") }}
-            />
-          )
-        }
-        ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator style={{ padding: 20 }} /> : undefined}
-        onEndReached={() => {
-          if (feed.hasNextPage && !feed.isFetchingNextPage) feed.fetchNextPage();
-        }}
-        onEndReachedThreshold={0.6}
-        refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => void feed.refetch()} />}
-        contentContainerStyle={[readable, pad]}
-      />
-      <TabActionFab action={tabAction} />
-    </View>
+    <FlatList
+      className="flex-1 bg-background"
+      data={posts}
+      keyExtractor={(post) => post.id}
+      renderItem={({ item }) => <PostCard post={item} />}
+      ItemSeparatorComponent={PostSeparator}
+      ListHeaderComponent={header}
+      ListHeaderComponentStyle={{ marginBottom: 12 }}
+      ListEmptyComponent={
+        feed.isPending ? (
+          <PostSkeletons />
+        ) : feed.isError ? (
+          <LoadError what="the feed" onRetry={() => feed.refetch()} />
+        ) : (
+          <EmptyState title="Nothing here yet" description="Posts from people you follow show up here." action={{ label: "Find people", onPress: () => router.push("/explore") }} />
+        )
+      }
+      ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator style={{ padding: 20 }} /> : undefined}
+      onEndReached={() => {
+        if (feed.hasNextPage && !feed.isFetchingNextPage) feed.fetchNextPage();
+      }}
+      onEndReachedThreshold={0.6}
+      refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => void feed.refetch()} tintColor={c.primary} />}
+      contentContainerStyle={[readable, pad]}
+    />
   );
 }
