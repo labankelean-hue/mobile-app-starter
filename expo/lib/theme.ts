@@ -13,36 +13,38 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    background: "#ffffff",
+    foreground: "#11132a",
+    card: "#f4f5f9",
+    cardForeground: "#11132a",
+    primary: "#2b3fd6",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#ecedf3",
+    secondaryForeground: "#11132a",
+    muted: "#ecedf3",
+    mutedForeground: "#5b5e76",
+    destructive: "#c8102e",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e4e5ec",
+    input: "#ecedf3",
+    primaryTint: "#dfe3fa",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#0b0d1a",
+    foreground: "#f2f3fa",
+    card: "#171a2c",
+    cardForeground: "#f2f3fa",
+    primary: "#8c9bff",
+    primaryForeground: "#0b0d1a",
+    secondary: "#1f2338",
+    secondaryForeground: "#f2f3fa",
+    muted: "#1f2338",
+    mutedForeground: "#a2a6c0",
+    destructive: "#ff6b6b",
+    destructiveForeground: "#0b0d1a",
+    border: "#2a2e46",
+    input: "#1f2338",
+    primaryTint: "#252b55",
   },
 } as const;
 
@@ -88,3 +90,11 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// The idea: a campus noticeboard — notes in ballpoint blue, what is new or live run over with a highlighter. Motion verb: pin.
+/** Highlighter lime and the ink set on it; the same in light and dark, as a marker is. */
+export const highlight = { fill: "#d9f24b", ink: "#14162b" } as const;
+/** Avatar grounds: one lightness and chroma, the hue picked from the person's id. */
+export const avatarHues = ["#4f7fd9", "#b0649f", "#3f9a8a", "#c2743f", "#7a72d6", "#5f9a4c"] as const;
+/** Display face (Bricolage Grotesque), loaded in app/_layout.tsx. */
+export const displayFont = { bold: "BricolageGrotesque_700Bold", heavy: "BricolageGrotesque_800ExtraBold" } as const;

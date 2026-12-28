@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Untitled",
+    "name": "TUM Connect",
     "slug": "pb146549f4b8a4a7ba01c217242749f92",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "pb146549f4b8a4a7ba01c217242749f92",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,9 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store",
+      ["expo-image-picker", { "photosPermission": "TUM Connect opens your photo library so you can add a picture to a post or a message.", "cameraPermission": false, "microphonePermission": false }]
     ],
     "android": {
       "package": "app.pb146549f4b8a4a7ba01c217242749f92"
