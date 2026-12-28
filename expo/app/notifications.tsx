@@ -8,10 +8,11 @@ import { EmptyState } from "@/components/native";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
 import { useMarkNotificationsRead, useNotifications } from "@/lib/queries";
-import { highlight } from "@/lib/theme";
+import { useThemeColors } from "@/lib/theme";
 import { timeAgo } from "@/lib/time";
 
 export default function NotificationsScreen() {
+  const c = useThemeColors();
   const notifications = useNotifications();
   const markRead = useMarkNotificationsRead();
   const loaded = notifications.isSuccess;
@@ -29,7 +30,6 @@ export default function NotificationsScreen() {
       data={notifications.data ?? []}
       keyExtractor={(n) => n.id}
       contentContainerStyle={[readable, { paddingBottom: 32 }]}
-      ItemSeparatorComponent={() => <View className="ml-[72px] h-hairline bg-border" />}
       ListEmptyComponent={
         notifications.isPending ? (
           <RowSkeletons />
@@ -53,7 +53,7 @@ export default function NotificationsScreen() {
             {` ${item.text}`}
             <Text className="text-[13px] text-muted-foreground">{`  ${timeAgo(item.createdAt)}`}</Text>
           </Text>
-          {item.read ? null : <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: highlight.fill, transform: [{ rotate: "-8deg" }] }} />}
+          {item.read ? null : <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.coral }} />}
         </Pressable>
       )}
     />

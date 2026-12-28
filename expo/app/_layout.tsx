@@ -115,7 +115,6 @@ export default function RootLayout() {
                     <Stack.Screen name="settings" options={{ headerShown: true, title: "Settings" }} />
                     <Stack.Screen name="club/[id]" options={{ headerShown: true, title: "" }} />
                     <Stack.Screen name="event/[id]" options={{ headerShown: true, title: "Event" }} />
-                    <Stack.Screen name="videos" />
                     <Stack.Screen name="story/[id]" />
                     <Stack.Screen name="edit-profile" options={{ headerShown: true, title: "Edit profile", presentation: "modal" }} />
                   </Stack>

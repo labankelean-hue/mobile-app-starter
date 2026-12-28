@@ -37,8 +37,6 @@ const browse: Row[] = [
   { key: "trending", kind: "trending" },
   { key: "h-people", kind: "heading", title: "Students to follow" },
   { key: "people", kind: "people" },
-  { key: "h-videos", kind: "heading", title: "Videos" },
-  { key: "videos", kind: "videos" },
   { key: "h-events", kind: "heading", title: "Upcoming events" },
   { key: "events", kind: "events" },
   { key: "h-clubs", kind: "heading", title: "Clubs for you" },
