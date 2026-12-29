@@ -10,6 +10,8 @@ export interface DataSource {
   trending(): Promise<string[]>;
   suggestedPeople(): Promise<User[]>;
   setFollowing(userId: string, following: boolean): Promise<void>;
+  user(id: string): Promise<User>;
+  people(userId: string, list: "followers" | "following"): Promise<User[]>;
   communityPosts(name: string): Promise<Post[]>;
   feed(type: FeedType, cursor: string | null, signal?: AbortSignal): Promise<Page<Post>>;
   post(id: string): Promise<Post>;

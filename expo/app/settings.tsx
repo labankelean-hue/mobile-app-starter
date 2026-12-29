@@ -51,8 +51,9 @@ export default function SettingsScreen() {
         <Text className="text-[17px] leading-[24px] text-muted-foreground">
           {usingSampleData
             ? "TUM Connect is showing example campus posts, people and messages. Signing in with your own account arrives when the app is connected to the university's server."
-            : "Signed in."}
+            : "You're signed in to TUM Connect."}
         </Text>
+        {usingSampleData ? null : (
         <Button
           variant="tinted"
           onPress={async () => {
@@ -62,6 +63,7 @@ export default function SettingsScreen() {
         >
           Log out
         </Button>
+        )}
       </View>
     </ScrollView>
   );

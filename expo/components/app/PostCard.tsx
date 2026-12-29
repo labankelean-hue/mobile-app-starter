@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import type { Post } from "@/lib/api/contracts";
 import { imageFor } from "@/lib/data/images";
 import { tick } from "@/lib/haptics";
-import { useBlockUser, useReportPost, useToggleBookmark, useToggleLike } from "@/lib/queries";
+import { useBlockUser, useMe, useReportPost, useToggleBookmark, useToggleLike } from "@/lib/queries";
 import { useThemeColors } from "@/lib/theme";
 import { compact, timeAgo } from "@/lib/time";
 
@@ -27,12 +27,14 @@ export function PostCard({ post, detail }: { post: Post; detail?: boolean }) {
   const toast = useToast();
   const c = useThemeColors();
   const [menu, setMenu] = useState(false);
-  const mine = post.author.id === "me";
+  const mine = post.author.id === useMe().data?.id;
+  const openAuthor = () => router.push(mine ? "/profile" : `/user/${post.author.id}`);
   const picture = post.image ? imageFor(post.image) : null;
 
   const body = (
     <View className="gap-item pt-inset">
       <View className="flex-row items-center gap-item px-inset">
+        <Pressable accessibilityRole="link" accessibilityLabel={`Open ${post.author.name}'s profile`} onPress={openAuthor} className="min-h-[44px] flex-1 flex-row items-center gap-item active:opacity-60">
         <Avatar id={post.author.id} name={post.author.name} size={44} />
         <View className="flex-1">
           <View className="flex-row items-center gap-inline">
@@ -49,6 +51,7 @@ export function PostCard({ post, detail }: { post: Post; detail?: boolean }) {
             {`@${post.author.handle}  ${timeAgo(post.createdAt)}`}
           </Text>
         </View>
+        </Pressable>
         {post.community ? <Highlight>{post.community}</Highlight> : null}
       </View>
       <Text className="px-inset text-[16px] leading-[24px]" selectable={detail}>

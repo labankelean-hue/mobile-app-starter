@@ -20,6 +20,7 @@ import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { shouldRetry } from "../lib/api/client";
+import { usingSampleData } from "../lib/data";
 import { refreshSession, useSession } from "../lib/session";
 import { fonts, navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -77,6 +78,11 @@ export default function RootLayout() {
 
   // Signed-out users only see the login screen; signed-in users never land on it.
   useEffect(() => {
+    // With sample content there are no accounts, so nobody is sent to the login screen.
+    if (usingSampleData) {
+      if (segments[0] === "login") router.replace("/");
+      return;
+    }
     if (session === "unknown") return;
     const onAuthScreen = segments[0] === "login";
     if (session === "signed-out" && !onAuthScreen) router.replace("/login");
@@ -132,6 +138,9 @@ export default function RootLayout() {
                     <Stack.Screen name="club/[id]" options={{ headerShown: true, title: "" }} />
                     <Stack.Screen name="event/[id]" options={{ headerShown: true, title: "Event" }} />
                     <Stack.Screen name="story/[id]" />
+                    <Stack.Screen name="videos" />
+                    <Stack.Screen name="user/[id]" options={{ headerShown: true, title: "" }} />
+                    <Stack.Screen name="user/people" options={{ headerShown: true, title: "" }} />
                     <Stack.Screen name="edit-profile" options={{ headerShown: true, title: "Edit profile", presentation: "modal" }} />
                     <Stack.Screen name="create-group" options={{ headerShown: true, title: "Create group", presentation: "modal" }} />
                   </Stack>

@@ -15,12 +15,14 @@ type TokenPair = { access: string; refresh: string };
 type AuthResponse = { data: TokenPair & { user?: AuthUser } };
 
 setTokenRefresher(async (refresh) => {
-  const res = await request<Partial<TokenPair>>("/api/v1/auth/refresh/", {
+  // The contract's TokenRefresh is a bare { access, refresh }; the other auth routes wrap theirs in { data }.
+  const res = await request<Partial<TokenPair> & { data?: Partial<TokenPair> }>("/api/v1/auth/refresh/", {
     method: "POST",
     body: { refresh },
     auth: false,
   });
-  return { access: res.access ?? "", refresh: res.refresh ?? refresh };
+  const pair = res.data ?? res;
+  return { access: pair.access ?? "", refresh: pair.refresh ?? refresh };
 });
 
 async function storeAndReturnUser(res: AuthResponse): Promise<AuthUser> {

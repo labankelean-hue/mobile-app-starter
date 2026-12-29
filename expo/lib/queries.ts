@@ -24,6 +24,8 @@ export const keys = {
   suggested: ["suggested"] as const,
   communityPosts: (name: string) => ["community-posts", name] as const,
   communityCategories: ["community-categories"] as const,
+  user: (id: string) => ["user", id] as const,
+  people: (id: string, list: "followers" | "following") => ["people", id, list] as const,
 };
 
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: () => data.me(), staleTime: Infinity });
@@ -37,7 +39,10 @@ export const useFeed = (type: FeedType) =>
   });
 
 export const usePost = (id: string) => useQuery({ queryKey: keys.post(id), queryFn: () => data.post(id) });
-export const usePostsBy = (userId: string) => useQuery({ queryKey: keys.postsBy(userId), queryFn: () => data.postsBy(userId) });
+export const usePostsBy = (userId: string | undefined) =>
+  useQuery({ queryKey: keys.postsBy(userId ?? ""), queryFn: () => data.postsBy(userId ?? ""), enabled: !!userId });
+export const useUser = (id: string) => useQuery({ queryKey: keys.user(id), queryFn: () => data.user(id) });
+export const usePeople = (id: string, list: "followers" | "following") => useQuery({ queryKey: keys.people(id, list), queryFn: () => data.people(id, list) });
 export const useBookmarks = () => useQuery({ queryKey: keys.bookmarks, queryFn: () => data.bookmarks() });
 export const useComments = (postId: string) => useQuery({ queryKey: keys.comments(postId), queryFn: () => data.comments(postId) });
 export const useConversations = () => useQuery({ queryKey: keys.conversations, queryFn: () => data.conversations() });
@@ -67,12 +72,17 @@ export function useToggleFollow() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (user: User) => data.setFollowing(user.id, !user.isFollowing),
-    onMutate: (user) =>
-      qc.setQueryData<User[]>(keys.suggested, (old) =>
-        old?.map((x) => (x.id === user.id ? { ...x, isFollowing: !user.isFollowing, followers: x.followers + (user.isFollowing ? -1 : 1) } : x)),
-      ),
-    onSettled: () => {
+    // The button flips at once everywhere this person is listed; the server's answer follows.
+    onMutate: (user) => {
+      const flip = (x: User) => (x.id === user.id ? { ...x, isFollowing: !user.isFollowing, followers: x.followers + (user.isFollowing ? -1 : 1) } : x);
+      qc.setQueryData<User[]>(keys.suggested, (old) => old?.map(flip));
+      qc.setQueriesData<User[]>({ queryKey: ["people"] }, (old) => old?.map(flip));
+      qc.setQueryData<User>(keys.user(user.id), (old) => (old ? flip(old) : old));
+    },
+    onSettled: (_d, _e, user) => {
       qc.invalidateQueries({ queryKey: keys.suggested });
+      qc.invalidateQueries({ queryKey: keys.user(user.id) });
+      qc.invalidateQueries({ queryKey: ["people"] });
       qc.invalidateQueries({ queryKey: ["feed"] });
       qc.invalidateQueries({ queryKey: ["search"] });
     },
@@ -171,7 +181,7 @@ export function useSendMessage(conversationId: string) {
   return useMutation({
     mutationFn: ({ body, image }: { body: string; image: string | null }) => data.sendMessage(conversationId, body, image),
     onMutate: ({ body, image }) => {
-      const pending: Message = { id: `pending-${Date.now()}`, conversationId, authorId: "me", body, image, createdAt: Date.now(), seen: false };
+      const pending: Message = { id: `pending-${Date.now()}`, conversationId, authorId: qc.getQueryData<User>(keys.me)?.id ?? "me", body, image, createdAt: Date.now(), seen: false };
       qc.setQueryData<Message[]>(keys.messages(conversationId), (old) => [...(old ?? []), pending]);
     },
     onSettled: () => {

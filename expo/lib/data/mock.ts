@@ -153,6 +153,20 @@ export const mockSource: DataSource = {
     const fresh = people.find((x) => x.id === userId);
     if (fresh) posts = posts.map((x) => (x.author.id === userId ? { ...x, author: fresh } : x));
   },
+  async user(id) {
+    await wait(200);
+    const found = id === me.id ? me : people.find((x) => x.id === id);
+    if (!found || blocked.has(id)) throw new Error("not-found");
+    return found;
+  },
+  async people(userId, list) {
+    await wait();
+    const others = people.filter((x) => x.id !== userId && !blocked.has(x.id));
+    if (userId === me.id) return list === "following" ? others.filter((x) => x.isFollowing) : others.filter((_, i) => i % 2 === 0);
+    const owner = people.find((x) => x.id === userId);
+    const circle = others.filter((_, i) => (i + userId.length + userId.charCodeAt(userId.length - 1)) % 2 === (list === "followers" ? 0 : 1));
+    return list === "followers" && owner?.isFollowing ? [me, ...circle] : circle;
+  },
   async communityPosts(name) {
     await wait();
     return visible().filter((x) => x.community === name);
@@ -223,7 +237,7 @@ export const mockSource: DataSource = {
   },
   async sendMessage(conversationId, body, image) {
     await wait(250);
-    const message: Message = { id: nextId("m"), conversationId, authorId: "me", body: body.trim(), image, createdAt: Date.now(), seen: false };
+    const message: Message = { id: nextId("m"), conversationId, authorId: me.id, body: body.trim(), image, createdAt: Date.now(), seen: false };
     messages = [...messages, message];
     conversations = conversations.map((c) =>
       c.id === conversationId ? { ...c, lastMessage: `You: ${image && !body.trim() ? "Photo" : body.trim()}`, lastAt: message.createdAt } : c,

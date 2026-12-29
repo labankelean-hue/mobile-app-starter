@@ -38,6 +38,8 @@ const browse: Row[] = [
   { key: "trending", kind: "trending" },
   { key: "h-people", kind: "heading", title: "Students to follow" },
   { key: "people", kind: "people" },
+  { key: "h-videos", kind: "heading", title: "Campus clips" },
+  { key: "videos", kind: "videos" },
   { key: "h-events", kind: "heading", title: "Upcoming events" },
   { key: "events", kind: "events" },
   { key: "h-clubs", kind: "heading", title: "Clubs for you" },
@@ -139,6 +141,7 @@ export default function ExploreScreen() {
                   contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 12 }}
                   renderItem={({ item: user }) => (
                     <View style={{ width: 156, boxShadow: c.shadow }} className="items-center gap-stack rounded-card bg-card p-inset">
+                      <Pressable accessibilityRole="link" accessibilityLabel={`Open ${user.name}'s profile`} onPress={() => router.push(`/user/${user.id}`)} className="items-center gap-stack self-stretch active:opacity-70">
                       <Avatar id={user.id} name={user.name} size={64} />
                       <View className="items-center">
                         <Text className="text-[15px] font-bold" numberOfLines={1}>
@@ -148,6 +151,7 @@ export default function ExploreScreen() {
                           {`${compact(user.followers)} followers`}
                         </Text>
                       </View>
+                      </Pressable>
                       <PillButton on={user.isFollowing} onLabel="Following" offLabel="Follow" label={user.isFollowing ? `Unfollow ${user.name}` : `Follow ${user.name}`} onPress={() => follow.mutate(user)} className="self-stretch" />
                     </View>
                   )}
@@ -211,15 +215,17 @@ export default function ExploreScreen() {
             case "person":
               return (
                 <View className="min-h-[64px] flex-row items-center gap-item px-inset py-stack">
-                  <Avatar id={item.user.id} name={item.user.name} size={48} />
-                  <View className="flex-1">
-                    <Text className="text-[16px] font-bold" numberOfLines={1}>
-                      {item.user.name}
-                    </Text>
-                    <Text className="text-[14px] text-muted-foreground" numberOfLines={1}>
-                      {item.user.course}
-                    </Text>
-                  </View>
+                  <Pressable accessibilityRole="link" accessibilityLabel={`Open ${item.user.name}'s profile`} onPress={() => router.push(`/user/${item.user.id}`)} className="flex-1 flex-row items-center gap-item active:opacity-70">
+                    <Avatar id={item.user.id} name={item.user.name} size={48} />
+                    <View className="flex-1">
+                      <Text className="text-[16px] font-bold" numberOfLines={1}>
+                        {item.user.name}
+                      </Text>
+                      <Text className="text-[14px] text-muted-foreground" numberOfLines={1}>
+                        {item.user.course}
+                      </Text>
+                    </View>
+                  </Pressable>
                   <PillButton on={item.user.isFollowing} onLabel="Following" offLabel="Follow" label={item.user.isFollowing ? `Unfollow ${item.user.name}` : `Follow ${item.user.name}`} onPress={() => follow.mutate(item.user)} />
                 </View>
               );
@@ -231,7 +237,7 @@ export default function ExploreScreen() {
                   onPress={() => router.push("/create-group")}
                   className="mx-inset mb-item flex-row items-center gap-item rounded-card border border-dashed border-primary/50 bg-card/60 p-inset active:opacity-70"
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/15">
+                  <View className="h-[44px] w-[44px] items-center justify-center rounded-full bg-primary/15">
                     <Icon name="plus" size={22} color={c.primary} />
                   </View>
                   <View className="flex-1">

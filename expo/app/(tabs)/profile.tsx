@@ -20,12 +20,12 @@ import { useTabInsets } from "@/lib/tab-insets";
 import { useThemeColors } from "@/lib/theme";
 import { compact } from "@/lib/time";
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label, onPress }: { value: string; label: string; onPress?: () => void }) {
   return (
-    <View className="flex-1 items-center">
+    <Pressable accessibilityRole={onPress ? "link" : "text"} accessibilityLabel={`${value} ${label}`} disabled={!onPress} onPress={onPress} className="min-h-[44px] flex-1 items-center justify-center active:opacity-60">
       <Text className="text-[20px] font-extrabold">{value}</Text>
       <Text className="text-[13px] text-muted-foreground">{label}</Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -33,7 +33,7 @@ export default function ProfileScreen() {
   const [view, setView] = useState<"posts" | "media" | "saved">("posts");
   const c = useThemeColors();
   const me = useMe();
-  const mine = usePostsBy("me");
+  const mine = usePostsBy(me.data?.id);
   const saved = useBookmarks();
   const list = view === "saved" ? saved : mine;
   const pad = useTabInsets();
@@ -84,8 +84,8 @@ export default function ProfileScreen() {
               ) : null}
               <View className="flex-row pt-stack">
                 <Stat value={String(mine.data?.length ?? 0)} label="Posts" />
-                <Stat value={compact(user?.followers ?? 0)} label="Followers" />
-                <Stat value={compact(user?.following ?? 0)} label="Following" />
+                <Stat value={compact(user?.followers ?? 0)} label="Followers" onPress={user ? () => router.push({ pathname: "/user/people", params: { id: user.id, kind: "followers" } }) : undefined} />
+                <Stat value={compact(user?.following ?? 0)} label="Following" onPress={user ? () => router.push({ pathname: "/user/people", params: { id: user.id, kind: "following" } }) : undefined} />
               </View>
             </View>
           </View>

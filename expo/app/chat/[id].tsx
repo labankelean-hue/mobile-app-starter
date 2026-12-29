@@ -18,7 +18,7 @@ export default function ChatScreen() {
   const toast = useToast();
   // Newest first: the list is inverted, so the latest message sits above the typing bar.
   const items = [...(messages.data ?? [])].reverse();
-  const lastMine = items.find((m) => m.authorId === "me");
+  const lastMine = items.find((m) => m.authorId === meId);
   const nameOf = (authorId: string) => conversation?.members.find((u) => u.id === authorId)?.name.split(" ")[0] ?? "";
 
   return (
@@ -40,7 +40,7 @@ export default function ChatScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[readable, { paddingHorizontal: 16, paddingVertical: 12, gap: 8 }]}
           renderItem={({ item }) => {
-            const mine = item.authorId === "me";
+            const mine = item.authorId === meId;
             return (
               <View className={mine ? "items-end" : "items-start"}>
                 {!mine && conversation?.isGroup ? <Text className="pb-inline pl-item text-[13px] text-muted-foreground">{nameOf(item.authorId)}</Text> : null}

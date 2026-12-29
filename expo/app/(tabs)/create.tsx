@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import { NewPostSchema } from "@/lib/api/contracts";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { canPickPhoto, pickPhoto } from "@/lib/pick-photo";
+import { canPickPhoto, canTakePhoto, pickPhoto, takePhoto } from "@/lib/pick-photo";
 import { useCommunities, useCreatePost, useMe } from "@/lib/queries";
 import { useTabInsets } from "@/lib/tab-insets";
 import { fonts, useThemeColors } from "@/lib/theme";
@@ -100,6 +100,22 @@ export default function CreateScreen() {
                 }
               }}
             />
+            {canTakePhoto ? (
+              <IconButton
+                icon="camera"
+                label="Take a photo"
+                active
+                disabled={create.isPending}
+                onPress={async () => {
+                  try {
+                    const uri = await takePhoto();
+                    if (uri) setImage(uri);
+                  } catch {
+                    setProblem("Couldn't open the camera. Allow camera access in Settings and try again.");
+                  }
+                }}
+              />
+            ) : null}
             <View className="flex-1" />
             <Text className="text-[13px] text-muted-foreground">{`${body.length}/600`}</Text>
           </View>

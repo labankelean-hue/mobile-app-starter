@@ -239,6 +239,16 @@ export const apiSource: DataSource = {
     await request(`${API}/users/${userId}/follow/`, { method: following ? "POST" : "DELETE" });
   },
 
+  async user(id: string) {
+    return mapUser(await get<RawUser>(`${API}/profiles/${id}/`));
+  },
+
+  async people(userId: string, list: "followers" | "following") {
+    // Collections arrive as { items, nextCursor }; a bare array is accepted too.
+    const found = await get<RawUser[] | Page<RawUser>>(`${API}/profiles/${userId}/${list}/`);
+    return (Array.isArray(found) ? found : found.items).map(mapUser);
+  },
+
   async communityPosts(name: string) {
     // The club screen resolves the community by name; list endpoint returns all.
     const communities = await get<RawCommunity[]>(`${API}/communities/`);

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react-native";
 import BadgeCheck from "lucide-react-native/icons/badge-check";
 import Bell from "lucide-react-native/icons/bell";
 import Bookmark from "lucide-react-native/icons/bookmark";
+import Camera from "lucide-react-native/icons/camera";
 import CalendarDays from "lucide-react-native/icons/calendar-days";
 import Compass from "lucide-react-native/icons/compass";
 import Ellipsis from "lucide-react-native/icons/ellipsis";
@@ -25,7 +26,7 @@ import X from "lucide-react-native/icons/x";
 
 // The app's icon set (Lucide), imported one by one so only these ship in the app.
 const icons = {
-  verified: BadgeCheck, bell: Bell, bookmark: Bookmark, calendar: CalendarDays, compass: Compass, more: Ellipsis, heart: Heart,
+  verified: BadgeCheck, bell: Bell, bookmark: Bookmark, calendar: CalendarDays, camera: Camera, compass: Compass, more: Ellipsis, heart: Heart,
   home: House, image: ImageIcon, pin: MapPin, comment: MessageCircle, messages: MessagesSquare, play: Play, plus: Plus,
   search: Search, send: Send, settings: Settings, share: Share2, user: User, users: Users, sound: Volume2, muted: VolumeX, close: X,
 } satisfies Record<string, LucideIcon>;
