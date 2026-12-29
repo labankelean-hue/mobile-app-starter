@@ -8,7 +8,7 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
 import { canPickPhoto, pickPhoto } from "@/lib/pick-photo";
-import { useConversations, useMessages, useSendMessage } from "@/lib/queries";
+import { useConversations, useMe, useMessages, useSendMessage } from "@/lib/queries";
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,6 +16,7 @@ export default function ChatScreen() {
   const messages = useMessages(id);
   const send = useSendMessage(id);
   const toast = useToast();
+  const meId = useMe().data?.id;
   // Newest first: the list is inverted, so the latest message sits above the typing bar.
   const items = [...(messages.data ?? [])].reverse();
   const lastMine = items.find((m) => m.authorId === meId);
